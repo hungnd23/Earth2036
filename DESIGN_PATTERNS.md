@@ -2,9 +2,9 @@
 
 | Pattern | File | Thay thế cho |
 |---|---|---|
-| Singleton | `Assets/Scrips/Patterns/Singleton.cs`, dùng bởi `GameManager`, `AudioManager` | Kéo thả `[SerializeField] GameManager/AudioManager` vào Player, Gun, PlayerCollision, GameUi |
-| Observer | `Assets/Scrips/Patterns/GameEvents.cs` | Player/PlayerCollision gọi thẳng `GameOverMenu()`, `AddEnergy()`, `WinGame()`, `PlayEnergySound()` |
-| Object Pool | `Assets/Scrips/Patterns/ObjectPoolManager.cs`, `PooledObject.cs` | `Instantiate`/`Destroy` đạn người chơi, đạn boss, hiệu ứng máu |
+| Singleton | `Assets/_Project/Scripts/Core/Patterns/Singleton.cs`, dùng bởi `GameManager`, `AudioManager` | Kéo thả `[SerializeField] GameManager/AudioManager` vào Player, Gun, PlayerCollision, GameUi |
+| Observer | `Assets/_Project/Scripts/Core/Patterns/GameEvents.cs` | Player/PlayerCollision gọi thẳng `GameOverMenu()`, `AddEnergy()`, `WinGame()`, `PlayEnergySound()` |
+| Object Pool | `Assets/_Project/Scripts/Core/Patterns/ObjectPoolManager.cs`, `PooledObject.cs` | `Instantiate`/`Destroy` đạn người chơi, đạn boss, hiệu ứng máu |
 
 ## Luồng sự kiện (Observer)
 
@@ -25,3 +25,5 @@ bằng toán tử `==` của Unity.
 - `BossEnemy.BanDanThuong()` dùng `AddComponent<EnemyBullet>()` trong khi prefab đã có sẵn component này,
   sinh ra 2 `EnemyBullet` trên mỗi viên đạn. Đã đổi sang `GetComponent`.
 - `Player.Die()` có thể bị gọi nhiều lần liên tiếp khi đứng trong vùng sát thương; đã thêm cờ `isDead`.
+- Pool tạo object dưới một cha đang tắt, để `OnEnable()` của đạn không chạy trước khi `PooledObject` được gắn
+  (nếu không, đạn sẽ bị `Destroy` sau 0,5 giây trong khi pool vẫn giữ nó → `MissingReferenceException`).
