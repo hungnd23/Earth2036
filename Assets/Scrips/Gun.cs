@@ -11,7 +11,6 @@ public class Gun : MonoBehaviour
     [SerializeField] private int maxAmmo = 24;
     public int currentAmmo;
     [SerializeField] private TextMeshProUGUI ammoText;
-    [SerializeField] private AudioManager audioManager;
     void Start()
     {
         currentAmmo = maxAmmo;
@@ -49,10 +48,10 @@ public class Gun : MonoBehaviour
         if(Input.GetMouseButtonDown(0) && currentAmmo>0 && Time.time > nextShot)
         {
             nextShot = Time.time + shotDelay;
-            Instantiate(bulletPrefabs, firePos.position, firePos.rotation);
+            ObjectPoolManager.Spawn(bulletPrefabs, firePos.position, firePos.rotation);   // Object Pool
             currentAmmo--;
             UpdateAmmoText();
-            audioManager.PlayShootSound();
+            AudioManager.Instance.PlayShootSound();
         }
     }
 
@@ -62,7 +61,7 @@ public class Gun : MonoBehaviour
         {
             currentAmmo=maxAmmo;
             UpdateAmmoText();
-            audioManager.PlayReloadSound();
+            AudioManager.Instance.PlayReloadSound();
         }
     }
 

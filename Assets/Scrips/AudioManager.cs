@@ -1,6 +1,8 @@
 using UnityEngine;
 
-public class AudioManager : MonoBehaviour
+// Singleton: gọi AudioManager.Instance từ bất kỳ đâu.
+// Observer: tự phát âm thanh khi có sự kiện, không cần ai gọi trực tiếp.
+public class AudioManager : Singleton<AudioManager>
 {
     [SerializeField] private AudioSource effectAudioSource;
     [SerializeField] private AudioSource defaultAudioSource;
@@ -8,6 +10,9 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip shootClip;
     [SerializeField] private AudioClip reLoadClip;
     [SerializeField] private AudioClip energyClip;
+
+    private void OnEnable() => GameEvents.EnergyCollected += PlayEnergySound;
+    private void OnDisable() => GameEvents.EnergyCollected -= PlayEnergySound;
 
     public void PlayShootSound()
     {
@@ -23,6 +28,7 @@ public class AudioManager : MonoBehaviour
     {
         effectAudioSource.PlayOneShot(energyClip);
     }
+
     public void PlayDefaultAudio()
     {
         bossAudioSource.Stop();

@@ -3,11 +3,9 @@ using UnityEngine.SceneManagement;
 
 public class GameUi : MonoBehaviour
 {
-    [SerializeField] private GameManager gameManager;
-
     public void StartGame()
     {
-        gameManager.StartGame();
+        GameManager.Instance.StartGame();
     }
 
   
@@ -17,7 +15,7 @@ public class GameUi : MonoBehaviour
     }
     public void ContinueGame()
     {
-        gameManager.ResumeGame();
+        GameManager.Instance.ResumeGame();
     }
     public void MainMenu()
     {

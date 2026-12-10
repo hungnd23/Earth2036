@@ -3,9 +3,10 @@ using UnityEngine;
 public class EnemyBullet : MonoBehaviour
 {
     private Vector3 movementDirection;
-    void Start()
+    // Object Pool: mỗi lần lấy ra khỏi pool sẽ tự cất lại sau 5 giây
+    void OnEnable()
     {
-        Destroy(gameObject, 5f);
+        ObjectPoolManager.ReleaseAfter(gameObject, 5f);
     }
 
     // Update is called once per frame

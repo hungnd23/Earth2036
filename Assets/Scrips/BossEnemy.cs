@@ -52,8 +52,9 @@ public class BossEnemy : Enemy
         {
             Vector3 directionToPlayer=player.transform.position-firePoint.position;
             directionToPlayer.Normalize();
-            GameObject bullet = Instantiate(bulletPrefab,firePoint.position,Quaternion.identity);
-            EnemyBullet enemyBullet= bullet.AddComponent<EnemyBullet>();
+            GameObject bullet = ObjectPoolManager.Spawn(bulletPrefab, firePoint.position, Quaternion.identity);
+            // Prefab đã có sẵn EnemyBullet; AddComponent như bản cũ sẽ gắn thêm một bản thừa
+            EnemyBullet enemyBullet = bullet.GetComponent<EnemyBullet>();
             enemyBullet.SetMovementDirection(directionToPlayer * speedDanThuong);
         }
     }
@@ -74,11 +75,7 @@ public class BossEnemy : Enemy
                 0f
             );
 
-            GameObject bullet = Instantiate(
-                bulletPrefab,
-                firePoint.position,
-                Quaternion.identity
-            );
+            GameObject bullet = ObjectPoolManager.Spawn(bulletPrefab, firePoint.position, Quaternion.identity);
 
             EnemyBullet enemyBullet = bullet.GetComponent<EnemyBullet>();
 

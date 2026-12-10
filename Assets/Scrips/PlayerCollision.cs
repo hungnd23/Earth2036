@@ -2,9 +2,7 @@ using UnityEngine;
 
 public class PlayerCollision : MonoBehaviour
 {
-    
-    [SerializeField] private GameManager gameManager;
-    [SerializeField] private AudioManager audioManager;
+// Observer: chỉ phát sự kiện, không cần biết GameManager hay AudioManager.
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("EnemyBullet"))
@@ -14,14 +12,13 @@ public class PlayerCollision : MonoBehaviour
         }
         else if (collision.CompareTag("usb"))
         {
-            gameManager.WinGame();
+            GameEvents.RaiseUsbCollected();
             Destroy(collision.gameObject);
         }
         else if (collision.CompareTag("Energy"))
         {
-            gameManager.AddEnergy();
             Destroy(collision.gameObject);
-            audioManager.PlayEnergySound();
+            GameEvents.RaiseEnergyCollected();
         }
     }
 }

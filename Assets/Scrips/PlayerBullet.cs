@@ -7,9 +7,10 @@ public class PlayerBullet : MonoBehaviour
     [SerializeField] private float damage = 10f;
     [SerializeField] GameObject bloodPrefab;
 
-    void Start()
+    // Object Pool: OnEnable chạy mỗi lần viên đạn được lấy ra khỏi pool
+    void OnEnable()
     {
-        Destroy(gameObject, timeDestroy);
+        ObjectPoolManager.ReleaseAfter(gameObject, timeDestroy);
     }
 
     void Update()
@@ -29,10 +30,10 @@ public class PlayerBullet : MonoBehaviour
             if(enemy != null)
             {
                 enemy.TakeDamage(damage);
-                GameObject blood = Instantiate(bloodPrefab, transform.position, Quaternion.identity);
-                Destroy(blood, 1f);
+                GameObject blood = ObjectPoolManager.Spawn(bloodPrefab, transform.position, Quaternion.identity);
+                ObjectPoolManager.ReleaseAfter(blood, 1f);
             }
-            Destroy(gameObject);
+            ObjectPoolManager.Release(gameObject);
         }
     }
 }

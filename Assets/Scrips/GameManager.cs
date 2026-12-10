@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
-public class GameManager : MonoBehaviour
+
+// Singleton: các script khác gọi GameManager.Instance thay vì cần [SerializeField] GameManager.
+// Observer: lắng nghe sự kiện từ GameEvents thay vì để Player/PlayerCollision gọi thẳng vào đây.
+public class GameManager : Singleton<GameManager>
 {
     private int currentEnergy;
     [SerializeField] private int energyThreshold = 3;
@@ -9,51 +12,64 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Image energyBar;
     [SerializeField] GameObject gameUi;
     private bool bossCalled = false;
-    
 
     [SerializeField] private GameObject mainMenu;
     [SerializeField] private GameObject gameOverMenu;
     [SerializeField] private GameObject pauseMenu;
     [SerializeField] private GameObject winMenu;
-    [SerializeField] private AudioManager audioManager;
+
+    private void OnEnable()
+    {
+        GameEvents.PlayerDied += GameOverMenu;
+        GameEvents.EnergyCollected += AddEnergy;
+        GameEvents.UsbCollected += WinGame;
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.PlayerDied -= GameOverMenu;
+        GameEvents.EnergyCollected -= AddEnergy;
+        GameEvents.UsbCollected -= WinGame;
+    }
+
     void Start()
     {
         currentEnergy = 0;
         UpdateEnergyBar();
         boss.SetActive(false);
         MainMenu();
-        audioManager.StopAudioGame();
+        AudioManager.Instance.StopAudioGame();
     }
 
-  
     public void AddEnergy()
     {
         if (bossCalled)
         {
             return;
         }
-        currentEnergy+=1;
+        currentEnergy += 1;
         UpdateEnergyBar();
-        if(currentEnergy == energyThreshold)
+        if (currentEnergy == energyThreshold)
         {
             CallBoss();
         }
     }
+
     private void CallBoss()
     {
         bossCalled = true;
         boss.SetActive(true);
         enemySpaner.SetActive(false);
         gameUi.SetActive(false);
-        audioManager.PlayBossAudio();
+        AudioManager.Instance.PlayBossAudio();
     }
 
     private void UpdateEnergyBar()
     {
-        if(energyBar != null)
+        if (energyBar != null)
         {
-            float fillAmount=Mathf.Clamp01((float)currentEnergy/(float)energyThreshold);
-            energyBar.fillAmount= fillAmount;
+            float fillAmount = Mathf.Clamp01((float)currentEnergy / (float)energyThreshold);
+            energyBar.fillAmount = fillAmount;
         }
     }
 
@@ -88,7 +104,7 @@ public class GameManager : MonoBehaviour
         pauseMenu.SetActive(false);
         winMenu.SetActive(false);
         Time.timeScale = 1f;
-        audioManager.PlayDefaultAudio();
+        AudioManager.Instance.PlayDefaultAudio();
     }
     public void ResumeGame()
     {
@@ -100,8 +116,7 @@ public class GameManager : MonoBehaviour
     }
     public void WinGame()
     {
-        Debug.Log("Hien Menu");
-        gameUi.SetActive(true); // Thêm dòng này vào
+        gameUi.SetActive(true);
         winMenu.SetActive(true);
         mainMenu.SetActive(false);
         gameOverMenu.SetActive(false);

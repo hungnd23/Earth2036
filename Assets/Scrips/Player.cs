@@ -9,7 +9,7 @@ public class Player : MonoBehaviour
     [SerializeField] private float maxHp =100f;
     private float currentHp;
     [SerializeField] private Image hpBar;
-    [SerializeField] private GameManager gameManager;
+    private bool isDead;
     private void Awake()
     {
         rb=GetComponent<Rigidbody2D>();
@@ -28,7 +28,7 @@ public class Player : MonoBehaviour
         MovePlayer();
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            gameManager.PauseGameMenu();
+            GameManager.Instance.PauseGameMenu();
         }
     }
 
@@ -74,7 +74,9 @@ public class Player : MonoBehaviour
     }
     public void Die()
     {
-        gameManager.GameOverMenu();
+        if (isDead) return;   // tránh báo chết nhiều lần khi còn đứng trong vùng sát thương
+        isDead = true;
+        GameEvents.RaisePlayerDied();   // Observer: GameManager tự mở menu Game Over
     }
 
     private void UpdateHpBar()
@@ -83,5 +85,6 @@ public class Player : MonoBehaviour
         {
             hpBar.fillAmount = currentHp / maxHp;
         }
+        GameEvents.RaisePlayerHealthChanged(currentHp, maxHp);
     }
 }
